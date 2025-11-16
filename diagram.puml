@@ -1,0 +1,171 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package "core.interfaces" {
+    interface ICourse {
+        + getId()
+        + getTitle()
+        + getDescription()
+        + getPrice()
+    }
+
+    interface IUser {
+        + getId()
+        + getName()
+    }
+
+    interface ICourseCatalog {
+        + listCourses()
+        + getCourseById(id)
+    }
+
+    interface IExternalVideoService {
+        + play(videoId)
+        + getStatus(videoId)
+    }
+
+    interface IPaymentGateway {
+        + pay(user, coursePackage)
+    }
+
+    interface IRecommendationStrategy {
+        + recommend(user)
+    }
+
+    interface INotificationSubscriber {
+        + onNotify(event)
+    }
+
+    interface INotificationPublisher {
+        + subscribe(s)
+        + unsubscribe(s)
+        + publish(e)
+    }
+
+    interface IEnrollmentService {
+        + enroll(user, package)
+    }
+}
+
+package "core.models" {
+    class Course {
+        - id
+        - title
+        - description
+        - price
+    }
+
+    class User {
+        - id
+        - name
+    }
+
+    class CoursePackage {
+        - id
+        - course
+        - materials
+        - accessDuration
+    }
+
+    class Enrollment {
+        - id
+        - user
+        - coursePackage
+        - enrolledAt
+    }
+
+    class NotificationEvent {
+        - type
+        - payload
+    }
+
+    class Material {
+        - name
+        - url
+    }
+
+    class PaymentResult {
+        - success
+        - transactionId
+        - message
+    }
+}
+
+package "builder" {
+    class CoursePackageBuilder {
+        - id
+        - course
+        - materials
+        - accessDuration
+        + build()
+    }
+}
+
+package "adapter" {
+    class ExternalVideoSDK
+    class VideoServiceAdapter
+    class ExternalPaymentSDK
+    class PaymentAdapter
+}
+
+package "observer" {
+    class CoursePublisher
+    class EmailSubscriber
+    class SMSSubscriber
+    class InAppSubscriber
+}
+
+package "factory" {
+    interface AbstractCourseFactory
+    class UniversityCourseFactory
+    class BootcampCourseFactory
+}
+
+package "strategy" {
+    class PopularStrategy
+    class PersonalizedStrategy
+    class SimilarityStrategy
+}
+
+package "facade" {
+    class EducationPlatformFacade
+}
+
+package "catalog" {
+    class InMemoryCourseCatalog
+}
+
+' ================== Relations ==================
+
+ICourse <|.. Course
+IUser <|.. User
+ICourseCatalog <|.. InMemoryCourseCatalog
+IPaymentGateway <|.. PaymentAdapter
+IExternalVideoService <|.. VideoServiceAdapter
+IRecommendationStrategy <|.. PopularStrategy
+IRecommendationStrategy <|.. PersonalizedStrategy
+IRecommendationStrategy <|.. SimilarityStrategy
+INotificationPublisher <|.. CoursePublisher
+INotificationSubscriber <|.. EmailSubscriber
+INotificationSubscriber <|.. SMSSubscriber
+INotificationSubscriber <|.. InAppSubscriber
+
+AbstractCourseFactory <|.. UniversityCourseFactory
+AbstractCourseFactory <|.. BootcampCourseFactory
+
+EducationPlatformFacade --> ICourseCatalog
+EducationPlatformFacade --> PaymentAdapter
+EducationPlatformFacade --> CoursePublisher
+EducationPlatformFacade --> IRecommendationStrategy
+
+CoursePackageBuilder --> Course
+CoursePackage --> Course
+
+PaymentAdapter --> ExternalPaymentSDK
+VideoServiceAdapter --> ExternalVideoSDK
+
+CoursePublisher --> INotificationSubscriber
+
+Enrollment --> CoursePackage
+Enrollment --> User
+@enduml
